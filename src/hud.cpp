@@ -60,7 +60,7 @@ void draw_menu (SDL_Renderer *renderer, int selected_option) {
 
 
 // Draws hero stats on the battle menu
-void draw_hero_stats (SDL_Renderer *renderer, const Unit &hero, int ap_cost, int sp_cost) {
+void draw_hero_stats (SDL_Renderer *renderer, const Unit &hero, int ap_cost, int sp_change) {
     const float x = 480.0f;
     const float y = 476.0f;
     const float line_height = 30.0f;
@@ -87,11 +87,16 @@ void draw_hero_stats (SDL_Renderer *renderer, const Unit &hero, int ap_cost, int
     draw_text(renderer, x + 16.0f, y + 16.0f + line_height * 3,
         "SP " + std::to_string(hero.sp) + " / " + std::to_string(hero.max_sp));
 
-    // While aiming a spell show how much SP it costs
-    if (sp_cost > 0) {
+    // Show how SP will change
+    if (sp_change < 0) {
         SDL_SetRenderDrawColor(renderer, 120, 170, 255, 255);
         draw_text(renderer, x + 224.0f, y + 16.0f + line_height * 3,
-            "-" + std::to_string(sp_cost));
+            std::to_string(sp_change));
+    }
+    else if (sp_change > 0) {
+        SDL_SetRenderDrawColor(renderer, 90, 220, 120, 255);
+        draw_text(renderer, x + 224.0f, y + 16.0f + line_height * 3,
+            "+" + std::to_string(sp_change));
     }
 }
 
@@ -176,4 +181,32 @@ void draw_spell_menu (SDL_Renderer *renderer, const std::vector<Spell> &spells, 
         draw_text(renderer, x + 216.0f, line_y, std::to_string(spell.sp_cost) + " SP");
         draw_text(renderer, x + 332.0f, line_y, speed_text);
     }
+}
+
+
+// Draws Items list
+void draw_item_menu (SDL_Renderer *renderer, int tonics, bool usable) {
+    const float x = 800.0f;
+    const float y = 476.0f;
+    const float panel_width = 460.0f;
+    const float line_y = y + 16.0f;
+
+    draw_panel(renderer, x, y, panel_width, 56.0f);
+
+    // Highlight bar behind the tonic
+    SDL_FRect highlight {x + 8.0f, line_y - 6.0f, panel_width - 16.0f, 28.0f};
+    SDL_SetRenderDrawColor(renderer, 70, 80, 140, 255);
+    SDL_RenderFillRect(renderer, &highlight);
+
+    // Gray if can't be used
+    if (usable) {
+        SDL_SetRenderDrawColor(renderer, 255, 220, 100, 255);
+    }
+    else {
+        SDL_SetRenderDrawColor(renderer, 100, 100, 115, 255);
+    }
+
+    // Two columns (name, how many are left)
+    draw_text(renderer, x + 16.0f, line_y, "> SP Tonic");
+    draw_text(renderer, x + 216.0f, line_y, "x" + std::to_string(tonics));
 }

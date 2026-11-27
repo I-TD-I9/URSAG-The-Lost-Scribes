@@ -14,6 +14,12 @@ const int attack_ap_cost {25};
 // Damage an attack deals
 const int attack_damage {30};
 
+// AP cost to use an item
+const int item_ap_cost {25};
+
+// SP an SP Tonic restores
+const int tonic_sp {50};
+
 // Pause before each enemy acts so player can follow action
 const float enemy_action_seconds {0.6f};
 
@@ -24,6 +30,7 @@ enum BattleMode {
     MODE_ATTACK,        // aiming an attack
     MODE_SPELL_MENU,    // choosing from Spells list
     MODE_SPELL_AIM,     // sliding a spell along row
+    MODE_ITEM_MENU,     // choosing from the Items list
     MODE_ENEMY_TURN,    // enemy turn
     MODE_VICTORY,       // all enemies defeated
     MODE_DEFEAT         // the hero is defeated
@@ -59,6 +66,8 @@ struct Battle {
     int next_enemy {1};                     // index in units of the enemy that acts next
 
     std::vector<PendingSpell> pending_spells;   // wind-up spells waiting to land
+
+    int hero_tonics {2};                    // SP Tonics hero is carrying
 };
 
 

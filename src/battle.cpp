@@ -233,6 +233,11 @@ void handle_menu_key (Battle &battle, SDL_Keycode key) {
             battle.selected_spell = 0;
             battle.mode = MODE_SPELL_MENU;
         }
+        else if (battle.selected_option == MENU_ITEMS) {
+
+            // Opens Items list
+            battle.mode = MODE_ITEM_MENU;
+        }
         else if (battle.selected_option == MENU_PASS) {
             
             // End turn without doing anything
@@ -463,6 +468,49 @@ void handle_spell_aim_key (Battle &battle, SDL_Keycode key) {
 }
 
 
+// SP a tonic would restore
+int tonic_gain (const Battle &battle) {
+    const Unit &hero = battle.units[0];
+    int gain = tonic_sp;
+
+    if (hero.sp + gain > hero.max_sp) {
+        gain = hero.max_sp - hero.sp;
+    }
+
+    return gain;
+}
+
+
+// Checks whether hero has a tonic, can afford cost, and isn't already at full SP
+bool can_use_tonic (const Battle &battle) {
+    const Unit &hero = battle.units[0];
+
+    return battle.hero_tonics > 0 && hero.ap >= item_ap_cost && tonic_gain(battle) > 0;
+}
+
+
+// Reacts to a key press while Items list is open
+void handle_item_menu_key (Battle &battle, SDL_Keycode key) {
+    if (key == SDLK_RETURN) {
+        if (can_use_tonic(battle)) {
+            Unit &hero = battle.units[0];
+            int gain = tonic_gain(battle);
+
+            hero.sp = hero.sp + gain;
+            hero.ap = hero.ap - item_ap_cost;
+            battle.hero_tonics = battle.hero_tonics - 1;
+
+            // Using an item ends the turn
+            end_hero_turn(battle);
+        }
+    }
+    // Back to battle menu
+    else if (key == SDLK_ESCAPE) {
+        battle.mode = MODE_MENU;
+    }
+}
+
+
 // Reacts to one key press during battle
 void handle_key (Battle &battle, SDL_Keycode key) {
     if (battle.mode == MODE_MENU) {
@@ -479,6 +527,9 @@ void handle_key (Battle &battle, SDL_Keycode key) {
     }
     else if (battle.mode == MODE_SPELL_AIM) {
         handle_spell_aim_key(battle, key);
+    }
+    else if (battle.mode == MODE_ITEM_MENU) {
+        handle_item_menu_key(battle, key);
     }
     else if (battle.mode == MODE_VICTORY || battle.mode == MODE_DEFEAT) {
         handle_end_key(battle, key);
@@ -595,13 +646,22 @@ void draw_battle (SDL_Renderer *renderer, const Battle &battle) {
         // Outline anchor
         draw_tile_outline(renderer, spell_target_side(hero, spell), hero.row, battle.spell_column, SDL_Color {255, 220, 100, 255});
 
-        planned_sp = spell.sp_cost;
+        planned_sp = -spell.sp_cost;
         draw_hint(renderer, spell.name + ":  Left/Right: aim   Enter: cast   Esc: back");
     }
     else if (battle.mode == MODE_SPELL_MENU) {
         const Unit &hero = battle.units[0];
         draw_spell_menu(renderer, hero.spells, battle.selected_spell, hero.sp);
         draw_hint(renderer, "Enter: select   Esc: back");
+    }
+    else if (battle.mode == MODE_ITEM_MENU) {
+        draw_item_menu(renderer, battle.hero_tonics, can_use_tonic(battle));
+
+        if (can_use_tonic(battle)) {
+            planned_cost = item_ap_cost;
+            planned_sp = tonic_gain(battle);
+        }
+        draw_hint(renderer, "Enter: use   Esc: back");
     }
     else if (battle.mode == MODE_ATTACK) {
         draw_tile_outline(renderer, SIDE_ENEMY, battle.target_row, battle.target_column, SDL_Color {255, 220, 100, 255});
