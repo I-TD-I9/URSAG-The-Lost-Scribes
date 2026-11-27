@@ -24,13 +24,14 @@ Working:
 - Moving, with a ghost preview of the move and its AP cost
 - Attacks, HP and defeated units
 - Instant and wind-up spells
+- Items that restore SP
 - Enemies that attack on their turn
 - Victory and defeat
 - A performance overlay (F3) that tracks frame, update and render times
 
 Next:
-- Items
 - Enemies that dodge and cast spells
+- Items dropped by defeated enemies
 - An angled camera, sprites and sound
 
 ## Controls

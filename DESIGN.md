@@ -64,7 +64,7 @@ Enemies follow the same rules as heroes. On their turn they dodge any danger the
 
 ## Items
 
-Items restore SP. Some appear on tiles during battle and are picked up by stepping on them.
+Items restore SP. Defeated enemies drop them, and they're collected on the victory screen.
 
 ## Camera
 
